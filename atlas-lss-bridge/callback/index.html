@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Авторизация LSS — вернуться в Obsidian</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #1e1e1e; color: #e8e8e8;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; margin: 0; padding: 16px;
+  }
+  .card {
+    background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 12px;
+    padding: 32px 36px; max-width: 460px; text-align: center;
+  }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  p { font-size: 14px; line-height: 1.55; color: #bbb; margin: 0 0 20px; }
+  #btn {
+    background: #4c8bf5; color: #fff; border: none; border-radius: 8px;
+    padding: 12px 20px; font-size: 15px; cursor: pointer;
+  }
+  #btn:hover { background: #3f76d6; }
+  #btn:disabled { opacity: .6; cursor: default; }
+  .error { color: #ff7b72; margin-top: 16px; font-size: 14px; }
+  code { background: #1a1a1a; padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Long Story Short → Obsidian</h1>
+    <p>Авторизация получена. Нажмите кнопку, чтобы вернуться в Obsidian и передать код плагину.</p>
+    <button id="btn">Вернуться в Obsidian</button>
+    <div id="err" class="error" hidden></div>
+  </div>
+
+<script>
+(function () {
+  const btn = document.getElementById('btn');
+  const err = document.getElementById('err');
+  const q = new URLSearchParams(window.location.search);
+
+  function showError(msg) {
+    err.hidden = false;
+    err.textContent = msg;
+    btn.disabled = true;
+  }
+
+  // LSS может вернуть error=access_denied&state=...
+  if (q.get('error')) {
+    showError('Авторизация не завершена (' + q.get('error') + '). Можно закрыть вкладку и повторить.');
+    return;
+  }
+
+  const code = q.get('code');
+  const state = q.get('state');
+
+  if (!code || !state) {
+    showError('В адресе страницы нет одноразового кода (code/state). Откройте страницу по полному адресу авторизации.');
+    return;
+  }
+
+  // Протокол с плагином: obsidian://lss-atlas-bridge/callback?code=...&state=...
+  var uri = 'obsidian://lss-atlas-bridge/callback?code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state);
+
+  btn.addEventListener('click', function () {
+    // Записываем в localStorage на случай, если Obsidian не откроется с первого раза
+    try { localStorage.setItem('lssAtlasBridge:lastCode', JSON.stringify({ code: code, state: state, ts: Date.now() })); } catch (e) {}
+    window.location.href = uri;
+  });
+})();
+</script>
+</body>
+</html>
