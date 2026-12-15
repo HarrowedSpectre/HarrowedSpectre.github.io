@@ -62,8 +62,8 @@
     return;
   }
 
-  // Протокол с плагином: obsidian://lss-atlas-bridge/callback?code=...&state=...
-  var uri = 'obsidian://lss-atlas-bridge/callback?code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state);
+  // Протокол с плагином: obsidian://lss-atlas-bridge?code=...&state=...
+  var uri = 'obsidian://lss-atlas-bridge?code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state);
 
   btn.addEventListener('click', function () {
     // Записываем в localStorage на случай, если Obsidian не откроется с первого раза
